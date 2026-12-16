@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qstack"
+version = "0.1.0"
+description = "Quint specification workflow and mechanical anti-reward-hacking gates for coding agents."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Lotsa AI Labs" }, { name = "Hao AI Lab" }]
+keywords = ["formal-verification", "quint", "veil", "lean", "coding-agents"]
+
+[project.urls]
+Repository = "https://github.com/lotsaai/qstack"
+
+[project.scripts]
+qstack = "qstack_cli:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+  "qstack_cli.py",
+  "skills",
+  "agents",
+  "scripts",
+  "templates",
+  "docs",
+  "examples",
+  "third_party",
+  "NOTICE.md",
+  "LICENSE",
+]
+
+[tool.ruff]
+# vstack's scripts are written to 120 columns.
+line-length = 120

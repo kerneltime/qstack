@@ -1,0 +1,69 @@
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["betterleaks"] = new Step {
+    glob = List("**/*")
+    exclude = List("mise.local.toml")
+    check = "betterleaks dir --redact --no-banner --verbose {{files}}"
+  }
+  ["ruff"] = new Step {
+    glob = List("**/*.py")
+    check = "ruff check --quiet {{files}}"
+    fix = "ruff check --quiet --fix {{files}}"
+    depends = "ruff-format"
+  }
+  ["ruff-format"] = new Step {
+    glob = List("**/*.py")
+    check = "ruff format --quiet --check {{files}}"
+    fix = "ruff format --quiet {{files}}"
+  }
+  ["shellcheck"] = Builtins.shellcheck
+  ["shfmt"] = Builtins.shfmt
+  ["taplo"] {
+    glob = "*.toml"
+    check = "taplo check {{files}}"
+  }
+  ["pkl"] {
+    glob = "*.pkl"
+    check = "pkl eval {{files}}"
+  }
+  // Links and anchors of every document, the bug ledger and the five version manifests.
+  ["check-docs"] = new Step {
+    glob = List(
+      "**/*.md",
+      "bugs/verified-bugs.csv",
+      "plugin.json",
+      ".claude-plugin/*.json",
+      ".cursor-plugin/*.json",
+      "pyproject.toml",
+      ".mise/tasks/docs/check"
+    )
+    check = "mise run docs:check"
+  }
+  // English only, no personal paths, chat links or stray case data.
+  ["check-hygiene"] = new Step {
+    glob = List("**/*")
+    check = "python3 scripts/check_hygiene.py --untracked ."
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ...linters
+    }
+  }
+  ["pre-push"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+  ["check"] {
+    steps = linters
+  }
+}

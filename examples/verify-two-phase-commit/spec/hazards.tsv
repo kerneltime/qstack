@@ -1,0 +1,3 @@
+# variant	replaces	expect	name
+hazards/commit_without_votes.qnt	model.qnt	violates	consistency
+hazards/no_coordinator_abort.qnt	model.qnt	loses	abortedReached

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+#MISE description="Run the linters and formatters"
+#MISE dir="{{config_root}}"
+
+hk fix --quiet --all

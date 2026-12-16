@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+
+#MISE description="Run linters and formatters"
+#MISE dir="{{config_root}}"
+
+set -euo pipefail
+
+hk check --all

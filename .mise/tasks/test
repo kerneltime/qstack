@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+#MISE description="Run every script self-test under tests"
+#MISE dir="{{config_root}}"
+
+set -uo pipefail
+
+failed=()
+for t in tests/*/run.sh; do
+	bash "$t" || failed+=("$(basename "$(dirname "$t")")")
+done
+if ((${#failed[@]})); then
+	echo "FAIL self-tests: ${failed[*]}" >&2
+	exit 1
+fi
+echo 'PASS all self-tests'

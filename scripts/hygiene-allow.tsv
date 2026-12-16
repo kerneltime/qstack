@@ -1,0 +1,5 @@
+rule	path	reason
+case-data	templates/*.tsv	templates hold a header and commented example rows with neutral names, no campaign data
+case-data	tests/*	synthetic fixtures of the script self-tests
+case-data	examples/*/spec/*.tsv	the packaged regression example's hazard list and approved assumes: inputs of the example, no campaign data
+case-data	bugs/verified-bugs.csv	the published bug ledger: a product of the project, not working data of a campaign

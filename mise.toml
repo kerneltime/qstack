@@ -1,0 +1,26 @@
+redactions = ["*_TOKEN", "*_SECRET", "*_KEY", "*_PASSWORD"]
+min_version = "2026.10.4"
+
+[settings]
+experimental = true
+lockfile = true
+env_shell_expand = true
+python.uv_venv_auto = "create|source"
+
+[tools]
+"npm:@informalsystems/quint" = "latest"
+# Only quint verify --backend tlc or apalache needs Java; the Veil backend does not.
+java = { version = "lts", os = ["linux"] }
+lean = "latest"
+python = "latest"
+shellcheck = "latest"
+hk = "latest"
+pkl = "latest"
+ruff = "latest"
+taplo = "latest"
+betterleaks = "latest"
+shfmt = "latest"
+
+[env]
+# quint writes Veil and TLC temp files under TMPDIR; keep them in the workspace.
+TMPDIR = "{{config_root}}/.scratch"

@@ -1,0 +1,18 @@
+{
+  "name": "qstack",
+  "version": "0.1.0",
+  "description": "Write, check and prove Quint specifications from a design document, with gates that stop an agent from weakening a spec to get a passing run.",
+  "author": {
+    "name": "Lotsa AI Labs"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/lotsaai/qstack",
+  "keywords": [
+    "qstack",
+    "formal-verification",
+    "quint",
+    "veil",
+    "lean",
+    "coding-agents"
+  ]
+}

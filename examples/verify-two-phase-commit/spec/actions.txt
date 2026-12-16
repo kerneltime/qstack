@@ -1,0 +1,7 @@
+init
+prepares
+aborts
+commits
+receivesVote
+decidesOnCommit
+decidesOnAbort
