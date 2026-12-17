@@ -286,6 +286,13 @@ exit 0 lets it run, and unreadable input exits 1, which is reported and does not
 pre-command hook can call `refuse_inline_python.py --guard GUARD --command 'TEXT'` and refuse on exit 2. Try it
 with `--command 'python3 -'` (exit 2) and `--command 'python3 tool.py'` (exit 0) after installing.
 
+Under pi and omp, the package's extension (`extensions/qstack`) runs the same script on every `bash` tool call and
+blocks the call on exit 2, with the script's message as the reason. It is off unless `QSTACK_PYTHON_GUARD` is set in
+the agent's environment, for example in the project's `mise.toml` `[env]`: guard path suffixes separated by `:`
+(`compute/guard.sh`), or an empty value to refuse all inline Python. `QSTACK_PYTHON_HINT` is passed as `--hint`. Like
+the Claude Code hook, an exit other than 2 (no `python3`, a timeout after 10 seconds) lets the call run. The `eval`
+tool's Python cells are not shell commands and are not checked.
+
 **Limits.** The hook reads text; it does not run a shell, and no list of patterns can close what follows. It
 knows the options of the wrappers named above, of bash and env and of the Python interpreter, and nothing else:
 a program it does not model that starts another program (`su -c`, `script -c`, `ssh`, `parallel`, `make`, awk's

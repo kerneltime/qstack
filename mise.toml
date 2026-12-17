@@ -12,6 +12,8 @@ python.uv_venv_auto = "create|source"
 # Only quint verify --backend tlc or apalache needs Java; the Veil backend does not.
 java = { version = "lts", os = ["linux"] }
 lean = "latest"
+# Runs quint, and the pi/omp extension's self-test (TypeScript type stripping).
+node = "latest"
 python = "latest"
 shellcheck = "latest"
 hk = "latest"

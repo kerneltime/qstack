@@ -47,3 +47,6 @@ six manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/mark
 - The coordinator is the session that runs `qstack-mode`, not a subagent: vstack's `main` role card is folded into
   the skill, because a subagent cannot ask the property owner for approval. The skill, the coordination loop, S2,
   S5 and S7 name the `qstack-worker` and `qstack-redteam` subagents to start.
+- The pi/omp extension also carries the inline-Python refusal that Claude Code gets as a `PreToolUse` hook: with
+  `QSTACK_PYTHON_GUARD` set, a `bash` tool call that `scripts/refuse_inline_python.py` refuses is blocked with its
+  reason. `QSTACK_PYTHON_HINT` adds the hint.
