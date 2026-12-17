@@ -163,7 +163,7 @@ Read-only. Exit zero means zero errors in these checks:
 | Links | Every local link, image and `#anchor` in every `.md` file under the root resolves inside the root; anchors follow GitHub heading slugs or explicit HTML anchors. |
 | Ledger | `bugs/verified-bugs.csv` has the expected header and unique `VS-NNN` ids; `violated_spec` is one of the seven pillars; `method` is one of the [method classes](exposure-gate.md#method-classes); no row citing a listed shell model is `model_check`; a row with a named `human_verifier` states a real-engine run in `evidence`. An empty ledger passes. |
 | Vocabularies | The pillar table in `bugs/README.md` and the method-class table list the same names as the check. |
-| Versions | The five version manifests carry one `MAJOR.MINOR.PATCH` version. |
+| Versions | The six version manifests carry one `MAJOR.MINOR.PATCH` version. |
 
 `--links-only` checks an installed tree such as `<base>/.claude`. The real-engine test is a keyword match on the evidence text and the shell-model list is kept by hand in the script; neither judges evidence.
 

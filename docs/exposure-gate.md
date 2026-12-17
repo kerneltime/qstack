@@ -12,7 +12,7 @@ pointer to its evidence. Each gate is checked at one stage, so no single stage h
 | [1a, 1b](#gate-1-formal-exposure) and `found_by` | [S6 exit checks](../skills/qstack-s6-hunt-fix/SKILL.md#3-exit-checks) | S6 worker |
 | [2](#gate-2-red-team) | [S5 exit checks](../skills/qstack-s5-redteam/SKILL.md#3-exit-checks); S6 findings return to the red team | Red team |
 | [3](#gate-3-real-engine) | [S6 step 4](../skills/qstack-s6-hunt-fix/SKILL.md#2-procedure) | S6 worker |
-| [4](#gate-4-coordinator-re-verification) | [Coordinator acceptance](../agents/qstack-main.md) | Coordinator |
+| [4](#gate-4-coordinator-re-verification) | [Coordinator acceptance](../skills/qstack-mode/SKILL.md#coordinator) | Coordinator |
 
 ## Gate 1: formal exposure
 

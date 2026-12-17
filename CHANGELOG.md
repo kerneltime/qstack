@@ -1,13 +1,13 @@
 # Changelog
 
 Releases of the qstack toolkit: skills, templates, documents and scripts. The version is the one carried by the
-five manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
-`.cursor-plugin/plugin.json` and `pyproject.toml`.
+six manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
+`.cursor-plugin/plugin.json`, `pyproject.toml` and `package.json`.
 
 ## 0.1.0
 
 - Imported from hao-ai-lab/vstack at commit `c1398e26` (vstack 0.126.0) without its history, and renamed to qstack:
-  skills `qstack-*`, agents `qstack-main`, `qstack-worker`, `qstack-redteam`, the `qstack` CLI and `QSTACK_*`
+  skills `qstack-*`, agents `qstack-worker`, `qstack-redteam`, the `qstack` CLI and `QSTACK_*`
   environment variables.
 - `qstack doctor` checks Node.js, Quint 0.35.0 or later and the Veil build, with Java only for the TLC and Apalache
   backends.
@@ -41,3 +41,9 @@ five manifests: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/mar
 - The bug ledger starts empty; vstack's 42 SGLang and vLLM rows and the Google Sheet sync are removed.
 - `examples/verify-two-phase-commit` replaces the PD KV slot example: a runnable regression on Quint's
   two-phase commit with a Veil proof, an every-size witness, two hazard variants and trace coverage.
+- `package.json` makes qstack a pi package. Its `pi` section lists `skills/` and the `extensions/qstack` extension,
+  which registers `agents/` with pi-herdr-agents as a role pack. omp reads the same `pi` section and finds
+  `skills/` and `agents/` by convention.
+- The coordinator is the session that runs `qstack-mode`, not a subagent: vstack's `main` role card is folded into
+  the skill, because a subagent cannot ask the property owner for approval. The skill, the coordination loop, S2,
+  S5 and S7 name the `qstack-worker` and `qstack-redteam` subagents to start.

@@ -15,7 +15,7 @@ Checks, each reported as ERROR <path>[:<line>]: <reason>:
      and an @handle row's evidence states a real-engine run.
   3. The pillar table in bugs/README.md and the method table in docs/exposure-gate.md list exactly the names used
      here.
-  4. The five version manifests carry one version.
+  4. The six version manifests carry one version.
 --links-only runs check 1 alone. Exit 0 only with zero errors.
 """
 
@@ -67,6 +67,7 @@ VERSION_FILES = [
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/plugin.json",
     "pyproject.toml",
+    "package.json",
 ]
 
 FENCE = re.compile(r"^\s*(```|~~~)")

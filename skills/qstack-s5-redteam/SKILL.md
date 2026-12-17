@@ -9,7 +9,7 @@ Read [Layer 0: shared operating rules](../../docs/layer-0.md), this stage and th
 
 ## Role and write scope
 
-Red team reads reviewed artifacts and changes only its own scratch copies. It reports findings; the coordinator verifies them and assigns fixes. Red team never fixes a reviewed original and never edits a pinned file.
+The coordinator runs this stage in a `qstack-redteam` subagent (`qstack:qstack-redteam` in Claude Code), never itself, so the attacker is not the author. Red team reads reviewed artifacts and changes only its own scratch copies. It reports findings; the coordinator verifies them and assigns fixes. Red team never fixes a reviewed original and never edits a pinned file.
 
 ## 1. Input
 

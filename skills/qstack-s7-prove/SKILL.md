@@ -31,7 +31,7 @@ The method reference is [Writing Lean proofs](../qstack-quint-verification/refer
    Add `--temporal <names>` only for approved temporal properties. `--invariants` names exactly the approved properties. The gate refuses `--trust-smt`, `--state-constraints` and `--inductive-invariant`; never ask for them.
 4. Close lemmas with `grind` where it works, and split a step by action as the reference shows when it does not. A `sorry` anywhere in the proof file fails the run.
 5. State each extra theorem, such as an [every-size witness](../qstack-quint-verification/references/lean-proofs.md#every-size-witnesses), in the proof file. Put `#guard_msgs in #print axioms <name>` beside each one. The expected text lists only `propext`, `Classical.choice` and `Quot.sound`.
-6. Once the run passes and an independent reviewer accepts the result, the coordinator adds the proof file to the pin file, after the property owner's recorded approval. From then on the proof file is read-only like the spec.
+6. Once the run passes and an independent reviewer (a `qstack-redteam` subagent, or a person other than the author) accepts the result, the coordinator adds the proof file to the pin file, after the property owner's recorded approval. From then on the proof file is read-only like the spec.
 
 ## 3. Exit checks
 

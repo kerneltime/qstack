@@ -28,7 +28,7 @@ local linters = new Mapping<String, Step> {
     glob = "*.pkl"
     check = "pkl eval {{files}}"
   }
-  // Links and anchors of every document, the bug ledger and the five version manifests.
+  // Links and anchors of every document, the bug ledger and the six version manifests.
   ["check-docs"] = new Step {
     glob = List(
       "**/*.md",
@@ -37,6 +37,7 @@ local linters = new Mapping<String, Step> {
       ".claude-plugin/*.json",
       ".cursor-plugin/*.json",
       "pyproject.toml",
+      "package.json",
       ".mise/tasks/docs/check"
     )
     check = "mise run docs:check"
