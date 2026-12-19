@@ -231,7 +231,8 @@ def main():
             "--backend",
             "veil",
             "--invariants",
-            "nonneg,below3",
+            "nonneg",
+            "below3",
             contains=("VERDICT VIOLATION",),
         )
         gate(
@@ -244,6 +245,28 @@ def main():
             "--observation",
             "reachedTwo",
             contains=("VERDICT OBSERVED",),
+        )
+        gate(
+            1,
+            "verify backend veil unsatisfiable init is empty",
+            "verify",
+            "noinit.qnt",
+            "--backend",
+            "veil",
+            "--invariants",
+            "nonneg",
+            contains=("[Veil] Explored 0 states.", "VERDICT EMPTY"),
+        )
+        gate(
+            1,
+            "verify backend veil no step enabled is empty",
+            "verify",
+            "nostep.qnt",
+            "--backend",
+            "veil",
+            "--invariants",
+            "nonneg",
+            contains=("[Veil] Explored 1 states.", "VERDICT EMPTY"),
         )
         # Unit checks for quint verify verdict classification in classify().
         sys.path.insert(0, str(SCRIPTS))
@@ -278,6 +301,26 @@ def main():
                     "[violation] Found an issue\nerror: found a counterexample\n",
                     1,
                     ["--invariants", "foo,bar"],
+                ),
+                ("VIOLATION", []),
+            ),
+            (
+                "classify-verify-counterexample-multi-inv-space",
+                qg.classify(
+                    "verify",
+                    "[violation] Found an issue\nerror: found a counterexample\n",
+                    1,
+                    ["--invariants", "foo", "bar"],
+                ),
+                ("VIOLATION", []),
+            ),
+            (
+                "classify-verify-counterexample-temporal",
+                qg.classify(
+                    "verify",
+                    "[violation] Found an issue\nerror: found a counterexample\n",
+                    1,
+                    ["--invariants", "foo", "--temporal", "t"],
                 ),
                 ("VIOLATION", []),
             ),

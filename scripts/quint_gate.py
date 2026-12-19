@@ -14,6 +14,7 @@ REFUSED = ("--trust-smt", "--state-constraints", "--inductive-invariant", "--wit
 TAG = re.compile(r"^\[(ok|observed|not observed|violation|warning|error)\] ", re.MULTILINE)
 VIOLATED = re.compile(r"^\s*❌ (\S+)\s*$", re.MULTILINE)
 LENGTH = re.compile(r"^Trace length statistics: max=([0-9]+),", re.MULTILINE)
+EXPLORED = re.compile(r"^\[Veil\] Explored ([0-9]+) states\.$", re.MULTILINE)
 PASSING = ("PASS", "OBSERVED")
 
 
@@ -69,12 +70,21 @@ def run_quint(root, argv, timeout):
 
 
 def _single_verify_invariant(argv):
-    """Return [name] when verify arguments specify a single invariant, else []."""
+    """Return [name] when verify arguments specify a single invariant and no --temporal, else []."""
+    if any(arg == "--temporal" or arg.startswith("--temporal=") for arg in argv):
+        return []
     invs = []
     i = 0
     while i < len(argv):
         arg = argv[i]
-        if arg in ("--invariant", "--invariants") and i + 1 < len(argv):
+        if arg == "--invariants":
+            j = i + 1
+            while j < len(argv) and not argv[j].startswith("-") and not argv[j].endswith((".qnt", ".lean")):
+                invs.extend(p.strip() for p in argv[j].split(",") if p.strip())
+                j += 1
+            i = j
+            continue
+        if arg == "--invariant" and i + 1 < len(argv):
             invs.extend(p.strip() for p in argv[i + 1].split(",") if p.strip())
             i += 2
             continue
@@ -123,6 +133,10 @@ def classify(command, output, code, argv=()):
             return "ERROR", []
         if int(lengths[-1]) < 2:
             return "EMPTY", []
+    if command == "verify":
+        explored = EXPLORED.findall(output)
+        if explored and int(explored[-1]) < 2:
+            return "EMPTY", []
     return "PASS", []
 
 
@@ -133,8 +147,8 @@ def main():
             "Order: refused flag, pin check, quint run. Refused: --trust-smt, --state-constraints, "
             "--inductive-invariant, --witnesses and more than one --observation. Every .qnt and .lean file in "
             "the quint arguments and every --require FILE must be listed in PINS. quint runs in ROOT and is "
-            "killed with its children after --timeout seconds. Verdicts: PASS ([ok], and for run a trace "
-            "longer than its initial state), OBSERVED ([observed]), VIOLATION ([violation] naming an "
+            "killed with its children after --timeout seconds. Verdicts: PASS ([ok], and for run or Veil's "
+            "explicit-state checker at least 2 states), OBSERVED ([observed]), VIOLATION ([violation] naming an "
             "invariant), WARNING, NOT_OBSERVED, EMPTY, TIMEOUT, ERROR, REFUSED, PIN_MISMATCH. Prints quint's "
             "output, then one VERDICT line. Exit 0: PASS or OBSERVED; 1: any other verdict; 2: usage."
         ),
