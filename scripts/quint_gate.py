@@ -68,15 +68,44 @@ def run_quint(root, argv, timeout):
             return proc.communicate()[0], None
 
 
-def classify(command, output, code):
+def _single_verify_invariant(argv):
+    """Return [name] when verify arguments specify a single invariant, else []."""
+    invs = []
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg in ("--invariant", "--invariants") and i + 1 < len(argv):
+            invs.extend(p.strip() for p in argv[i + 1].split(",") if p.strip())
+            i += 2
+            continue
+        if arg.startswith(("--invariant=", "--invariants=")):
+            invs.extend(p.strip() for p in arg.split("=", 1)[1].split(",") if p.strip())
+        i += 1
+    return invs if len(invs) == 1 else []
+
+
+def classify(command, output, code, argv=()):
     """Return (verdict, violated invariant names). Exit 0 alone never passes."""
     if code is None:
         return "TIMEOUT", []
     tags = TAG.findall(output)
     names = VIOLATED.findall(output)
-    # An unsatisfiable init prints [violation] and then crashes; a real violation names its invariant.
-    violated = re.search(r"^error: Invariant violated$", output, re.MULTILINE)
-    if tags == ["violation"] and code == 1 and names and violated:
+    if not names:
+        names = (
+            re.findall(r"^error: (\S+) is violated$", output, re.MULTILINE)
+            or re.findall(r"^error: Veil found an execution that violates (\S+)$", output, re.MULTILINE)
+            or re.findall(r"^\s*✗ (\S+) fails after \d+ steps:", output, re.MULTILINE)
+        )
+    # An unsatisfiable init prints [violation] and then crashes; a real violation prints a counterexample/violation error.
+    run_violated = re.search(r"^error: Invariant violated$", output, re.MULTILINE)
+    verify_violated = command == "verify" and re.search(
+        r"^error: (?:found a counterexample|\S+ is violated|Veil found an execution that violates \S+)$",
+        output,
+        re.MULTILINE,
+    )
+    if tags == ["violation"] and code != 0 and (run_violated or verify_violated) and (command == "verify" or names):
+        if not names and command == "verify":
+            names = _single_verify_invariant(argv)
         return "VIOLATION", names
     if "warning" in tags:
         return "WARNING", []
@@ -84,7 +113,7 @@ def classify(command, output, code):
         return "NOT_OBSERVED", []
     if code != 0 or len(tags) != 1 or re.search(r"^(?:error:|✗ )", output, re.MULTILINE):
         return "ERROR", []
-    if command == "run" and tags[0] == "observed":
+    if tags[0] == "observed":
         return "OBSERVED", []
     if tags[0] != "ok":
         return "ERROR", []
@@ -105,7 +134,7 @@ def main():
             "--inductive-invariant, --witnesses and more than one --observation. Every .qnt and .lean file in "
             "the quint arguments and every --require FILE must be listed in PINS. quint runs in ROOT and is "
             "killed with its children after --timeout seconds. Verdicts: PASS ([ok], and for run a trace "
-            "longer than its initial state), OBSERVED (run, [observed]), VIOLATION ([violation] naming an "
+            "longer than its initial state), OBSERVED ([observed]), VIOLATION ([violation] naming an "
             "invariant), WARNING, NOT_OBSERVED, EMPTY, TIMEOUT, ERROR, REFUSED, PIN_MISMATCH. Prints quint's "
             "output, then one VERDICT line. Exit 0: PASS or OBSERVED; 1: any other verdict; 2: usage."
         ),
@@ -134,7 +163,7 @@ def main():
     except OSError as exc:
         print(f"ERROR quint: {exc}", file=sys.stderr)
         return 2
-    verdict, names = classify(args.command, output, code)
+    verdict, names = classify(args.command, output, code, args.quint_args)
     print(output, end="" if output.endswith("\n") or not output else "\n")
     print(f"VERDICT {verdict}" + (f" {','.join(names)}" if names else ""))
     return 0 if verdict in PASSING else 1

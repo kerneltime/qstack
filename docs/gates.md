@@ -35,8 +35,8 @@ VERDICT <kind> [violated invariants]
 | Kind | Meaning | Exit |
 |---|---|---|
 | `PASS` | `[ok]` and exit 0. For `run`, the longest trace also takes a step past its initial state. | 0 |
-| `OBSERVED` | `run` with one `--observation`: `[observed]` and exit 0 | 0 |
-| `VIOLATION` | `[violation]`, a `❌` line naming each invariant, and `error: Invariant violated` | 1 |
+| `OBSERVED` | `run` or `verify` with one `--observation`: `[observed]` and exit 0 | 0 |
+| `VIOLATION` | `[violation]` with a real counterexample/violation error line (`error: Invariant violated`, `error: found a counterexample`, `error: <name> is violated`, or `error: Veil found an execution that violates <name>`) | 1 |
 | `WARNING` | `[warning]`: a declared observation no trace reached. quint exits 0. | 1 |
 | `NOT_OBSERVED` | `[not observed]`: the one `--observation` was never reached | 1 |
 | `EMPTY` | `[ok]` on traces of the initial state alone: no step was ever enabled. quint exits 0. | 1 |

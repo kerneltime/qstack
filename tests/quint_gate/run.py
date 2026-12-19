@@ -211,6 +211,91 @@ def main():
             contains=("SPEC PIN MISMATCH", "VERDICT PIN_MISMATCH"),
             absent=("[ok]",),
         )
+        (d / "counter.qnt").write_text(SPECS["counter.qnt"])
+        gate(
+            1,
+            "verify backend veil invariant violated (single invariant)",
+            "verify",
+            "counter.qnt",
+            "--backend",
+            "veil",
+            "--invariants",
+            "below3",
+            contains=("VERDICT VIOLATION below3",),
+        )
+        gate(
+            1,
+            "verify backend veil invariant violated (multiple invariants)",
+            "verify",
+            "counter.qnt",
+            "--backend",
+            "veil",
+            "--invariants",
+            "nonneg,below3",
+            contains=("VERDICT VIOLATION",),
+        )
+        gate(
+            0,
+            "verify backend veil observation reached",
+            "verify",
+            "counter.qnt",
+            "--backend",
+            "veil",
+            "--observation",
+            "reachedTwo",
+            contains=("VERDICT OBSERVED",),
+        )
+        # Unit checks for quint verify verdict classification in classify().
+        sys.path.insert(0, str(SCRIPTS))
+        import quint_gate as qg
+
+        for label, actual, expected in (
+            (
+                "classify-verify-is-violated",
+                qg.classify(
+                    "verify", "[violation] Found an issue\nerror: foo is violated\n  ✗ foo fails after 3 steps:\n", 1
+                ),
+                ("VIOLATION", ["foo"]),
+            ),
+            (
+                "classify-verify-veil-violates",
+                qg.classify(
+                    "verify", "[violation] Found an issue\nerror: Veil found an execution that violates foo\n", 1
+                ),
+                ("VIOLATION", ["foo"]),
+            ),
+            (
+                "classify-verify-counterexample-single-inv",
+                qg.classify(
+                    "verify", "[violation] Found an issue\nerror: found a counterexample\n", 1, ["--invariants", "foo"]
+                ),
+                ("VIOLATION", ["foo"]),
+            ),
+            (
+                "classify-verify-counterexample-multi-inv",
+                qg.classify(
+                    "verify",
+                    "[violation] Found an issue\nerror: found a counterexample\n",
+                    1,
+                    ["--invariants", "foo,bar"],
+                ),
+                ("VIOLATION", []),
+            ),
+            (
+                "classify-verify-observed",
+                qg.classify("verify", "[observed] Trace found\n", 0),
+                ("OBSERVED", []),
+            ),
+            (
+                "classify-verify-noinit-crash",
+                qg.classify("verify", "[violation] Found an issue\nerror: init is unsatisfiable\n", 1),
+                ("ERROR", []),
+            ),
+        ):
+            cases.count += 1
+            if actual != expected:
+                cases.failed.append(label)
+                print(f"FAIL {label}: got {actual}, expected {expected}")
         gate(2, "no timeout", "--timeout", "0", "run", "counter.qnt", contains=("ERROR arguments",))
     return cases.report()
 
